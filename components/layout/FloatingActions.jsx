@@ -8,6 +8,7 @@ import ScrollProgress from "./ScrollProgress";
 import BackToTop from "./BackToTop";
 
 const LeadModal = dynamic(() => import("./LeadModal"), { ssr: false });
+const OfferPopup = dynamic(() => import("./OfferPopup"), { ssr: false });
 const LiveToasts = dynamic(() => import("./LiveToasts"), { ssr: false });
 const Chatbot = dynamic(() => import("./Chatbot"), { ssr: false });
 
@@ -164,6 +165,9 @@ export default function FloatingActions() {
 
       {/* Interactive Free Quote & Newsletter Lead Modal */}
       <LeadModal />
+
+      {/* Black Friday & Christmas Offer Popup */}
+      <OfferPopup />
     </>
   );
 }

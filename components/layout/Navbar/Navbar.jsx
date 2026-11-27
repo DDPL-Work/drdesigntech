@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { openWhatsApp } from '@/utils/whatsapp';
+import OfferBar from '@/components/layout/OfferBar';
 
 const logoImg = '/assets/logo.png';
 
@@ -14,6 +15,7 @@ const navLinks = [
   { href: '/know-that-what-work-we-do', label: 'Services', isServices: true },
   { href: '/work-we-have-done', label: 'Our Work' },
   { href: '/know-answers-of-your-questions', label: 'FAQs' },
+  { href: '/offers', label: 'Offers', isOffer: true },
   { href: '/reach-to-us', label: 'Contact' }
 ];
 
@@ -69,6 +71,17 @@ const mobileNavLinks = [
         <circle cx="12" cy="12" r="10" />
         <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
         <line x1="12" y1="17" x2="12.01" y2="17" />
+      </svg>
+    )
+  },
+  {
+    href: '/offers',
+    label: 'Offers',
+    isOffer: true,
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+        <line x1="7" y1="7" x2="7.01" y2="7" />
       </svg>
     )
   },
@@ -246,6 +259,9 @@ export default function Navbar() {
 
   return (
     <>
+      {/* Top Rotating Offer Bar */}
+      <OfferBar />
+
       {/* Top Notification Bar */}
       <div className="topbar">
         <div className="wrap">
@@ -413,7 +429,10 @@ export default function Navbar() {
                           }}
                         />
                       )}
-                      <span className="nav__txt">{item.label}</span>
+                      <span className={`nav__txt${item.isOffer ? ' nav-bf' : ''}`}>
+                        {item.label}
+                        {item.isOffer && <i className="nav-bf__dot" aria-hidden="true" />}
+                      </span>
                       {item.isServices && (
                         <motion.span
                           className="nav__chev"
@@ -606,7 +625,11 @@ export default function Navbar() {
                       >
                         <Link
                           href={item.href}
-                          className={isCurrent ? 'on' : undefined}
+                          className={
+                            [isCurrent ? 'on' : '', item.isOffer ? 'mnav--offer' : '']
+                              .filter(Boolean)
+                              .join(' ') || undefined
+                          }
                           aria-current={isCurrent ? 'page' : undefined}
                           onClick={() => setMenuOpen(false)}
                         >
@@ -614,7 +637,10 @@ export default function Navbar() {
                             <span className="mnav__tab-ic" aria-hidden="true">
                               {item.icon}
                             </span>
-                            <span className="mnav__tab-label">{item.label}</span>
+                            <span className="mnav__tab-label">
+                              {item.label}
+                              {item.isOffer && <i className="nav-bf__dot" aria-hidden="true" />}
+                            </span>
                             {item.badge && (
                               <span className="topbar__badge text-[10.5px]">
                                 {item.badge}

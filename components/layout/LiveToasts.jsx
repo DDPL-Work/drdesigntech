@@ -5,6 +5,18 @@ import Link from "next/link";
 
 const toastItems = [
   {
+    ic: "🔥",
+    t: "Black Friday Sale",
+    d: "SEO + Website, 1 month — ₹9,999 / $99",
+    href: "/offers",
+  },
+  {
+    ic: "🎄",
+    t: "Christmas combo",
+    d: "Website + SEO + SMM, 2 months — ₹15,999",
+    href: "/offers",
+  },
+  {
     ic: "📈",
     t: "Rejoy Tours · Meta Ads",
     d: "360 travel leads in 15 days",

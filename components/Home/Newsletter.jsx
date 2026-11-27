@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 
 const seoIcon = '/assets/icons/seo.svg';
@@ -28,7 +29,7 @@ const Newsletter = () => {
     <section className="pb-[70px] overflow-hidden" aria-labelledby="nl-title">
       <div className="wrap">
         <motion.div
-          className="nl__panel relative overflow-hidden isolate flex flex-wrap items-center justify-between gap-x-10 gap-y-5.5 p-7 sm:p-10 md:p-12 rounded-[32px] bg-white shadow-[18px_22px_44px_rgba(20,84,120,0.14),-12px_-12px_28px_rgba(255,255,255,0.9)]"
+          className="nl__panel relative overflow-hidden isolate flex flex-wrap items-center justify-between gap-x-10 gap-y-5.5 p-[clamp(28px,4vw,48px)_clamp(24px,5vw,56px)] rounded-[32px] bg-white shadow-[18px_22px_44px_rgba(20,84,120,0.14),-12px_-12px_28px_rgba(255,255,255,0.9)]"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
@@ -102,8 +103,11 @@ const Newsletter = () => {
             </h2>
 
             <p className="m-0 text-[#44546a] leading-[1.65] text-base">
-              Website, SEO, social media ads and automation ideas for growing businesses. One email a month — no spam.
+              Website, SEO, social media ads and automation ideas for growing businesses — plus first access to our offers. One email a month, no spam.
             </p>
+            <Link href="/offers" className="nl__offer">
+              🔥 Black Friday &amp; 🎄 Christmas offers live — <b>from ₹6,599 / $69</b> →
+            </Link>
           </div>
 
           {/* Form / Success State */}
@@ -133,7 +137,7 @@ const Newsletter = () => {
               />
               <button
                 type="submit"
-                className="btn btn-glow min-h-[52px] w-full sm:w-auto cursor-pointer"
+                className="btn btn-blue btn-glow min-h-[52px] w-full sm:w-auto cursor-pointer"
               >
                 <span>Subscribe</span>
                 <span className="arr">→</span>
