@@ -1,6 +1,6 @@
 export const metadata = {
-  title: 'Your Details — Black Friday Checkout',
-  description: 'Enter your details to claim your Dr. Design Black Friday offer.',
+  title: 'Your details — Claim your offer',
+  description: 'Enter your details to claim your Dr. Design offer.',
   alternates: {
     canonical: '/checkout',
   },

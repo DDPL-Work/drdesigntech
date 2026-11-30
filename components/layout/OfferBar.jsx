@@ -18,7 +18,7 @@ const OFFER_MESSAGES = [
   </span>,
 ];
 
-const HIDE_ON_ROUTES = ['/offers', '/checkout', '/payment'];
+const HIDE_ON_ROUTES = ['/offers', '/checkout', '/payment', '/enquiry', '/thank-you', '/thank-you'];
 
 const subscribeBarDismiss = (callback) => {
   window.addEventListener('dd-offer-bar-change', callback);

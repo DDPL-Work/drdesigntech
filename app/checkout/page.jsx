@@ -7,12 +7,14 @@ import {
   OFFER_PLANS,
   readSessionJson,
   writeSessionJson,
+  saveOfferThanks,
 } from '@/components/Offers/offersData';
 import {
   CheckoutSteps,
   OrderSummary,
   NoPlanSelected,
 } from '@/components/Offers/CheckoutChrome';
+import { submitFormApi } from '@/utils/api';
 
 const emptySubscribe = () => () => {};
 
@@ -28,14 +30,17 @@ function CheckoutForm({ order, plan, initialDetails }) {
     ...initialDetails,
   });
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
 
   const handleField = (key) => (e) => {
     const value = e.target.value;
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+
     const nextErrors = {};
     if (form.name.trim().length < 2) nextErrors.name = 'Please enter your name';
     if (form.business.trim().length < 2) {
@@ -52,14 +57,54 @@ function CheckoutForm({ order, plan, initialDetails }) {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
+    setSubmitting(true);
     writeSessionJson('dd-bf-details', form);
-    if (!readSessionJson('dd-bf-id')) {
-      const prefix = plan.season === 'christmas' ? 'XM' : 'BF';
+    let orderId = readSessionJson('dd-bf-id');
+    if (!orderId) {
+      const prefix = plan.more ? 'PK' : plan.season === 'christmas' ? 'XM' : 'BF';
       const dateStr = new Date().toISOString().slice(2, 10).replace(/-/g, '');
       const randStr = Math.random().toString(36).slice(2, 6).toUpperCase();
-      writeSessionJson('dd-bf-id', `${prefix}-${dateStr}-${randStr}`);
+      orderId = `${prefix}-${dateStr}-${randStr}`;
+      writeSessionJson('dd-bf-id', orderId);
     }
-    router.push('/payment');
+
+    const message = `Package enquiry ${orderId}
+Plan: ${plan.title} — ${plan.price[order.region]}${plan.gst ? ` ${plan.gst}` : ''}
+Name: ${form.name}
+Business: ${form.business}
+Email: ${form.email}
+Phone: ${form.phone}${form.website ? `\nWebsite: ${form.website}` : ''}${
+      form.notes ? `\nNotes: ${form.notes}` : ''
+    }`;
+
+    await submitFormApi({
+      formType: 'package',
+      orderId,
+      planId: plan.id,
+      planTitle: plan.title,
+      price: plan.price[order.region],
+      gst: plan.gst || '',
+      duration: plan.dur || (plan.season === 'christmas' ? '2 months' : '1 month'),
+      region: order.region === 'india' ? 'India (₹)' : 'International ($)',
+      name: form.name.trim(),
+      business: form.business.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      website: form.website.trim(),
+      notes: form.notes.trim(),
+      source: 'Offers checkout',
+      page: window.location.href,
+    });
+
+    saveOfferThanks('package', message, {
+      name: form.name,
+      plan: plan.title,
+      phone: form.phone,
+      email: form.email,
+      business: form.business,
+    });
+    setSubmitting(false);
+    router.push('/thank-you');
   };
 
   const renderInput = (key, label, type = 'text', placeholder = '', required = true, autoComplete) => (
@@ -94,7 +139,8 @@ function CheckoutForm({ order, plan, initialDetails }) {
           >
             <h1>Your details</h1>
             <p className="co-lead">
-              Tell us who you are so we can set up your plan. Takes under a minute.
+              Share your details to send your package enquiry — our team connects with you within 15
+              minutes.
             </p>
             <div className="co-fields">
               {renderInput('name', 'Full name', 'text', 'Your name', true, 'name')}
@@ -119,8 +165,13 @@ function CheckoutForm({ order, plan, initialDetails }) {
                 />
               </label>
             </div>
-            <button type="submit" className="btn btn-blue btn-glow co-next">
-              <span>Proceed to payment</span> <span className="arr">→</span>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="btn btn-blue btn-glow co-next"
+            >
+              <span>{submitting ? 'Submitting…' : 'Submit package enquiry'}</span>{' '}
+              {!submitting && <span className="arr">→</span>}
             </button>
             <p className="co-safe">🔒 Your details are only used to set up your plan.</p>
           </motion.form>

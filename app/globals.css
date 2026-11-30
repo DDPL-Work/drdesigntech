@@ -9219,6 +9219,25 @@ body.nav-open .fx-top {
   }
 }
 @media (max-width: 560px) {
+  .co-steps {
+    flex-wrap: nowrap;
+    gap: 5px;
+    margin-bottom: 20px;
+    max-width: 100%;
+  }
+  .co-steps li {
+    flex-shrink: 0;
+    white-space: nowrap;
+    gap: 5px;
+    padding: 5px 9px 5px 5px;
+    font-size: clamp(10.5px, 2.9vw, 12px);
+  }
+  .co-steps li span {
+    width: 20px;
+    height: 20px;
+    font-size: 10.5px;
+    flex-shrink: 0;
+  }
   .co-fields,
   .co-review {
     grid-template-columns: 1fr;
@@ -9708,4 +9727,115 @@ body.nav-open .fx-top {
 }
 .nl__offer b {
   color: #ffd76a;
+}
+
+/* ==========================================================================
+   MORE OFFERS & PACKAGE CHECKOUT / ENQUIRY
+   ========================================================================== */
+
+.mo {
+  margin-top: 74px;
+}
+
+.mo__lead {
+  max-width: 640px;
+  margin: 12px auto 0;
+  color: #5b6b80;
+  text-align: center;
+}
+
+.mo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 34px 26px;
+  max-width: 1180px;
+  margin: 40px auto 0;
+}
+
+.mo-card {
+  flex: 0 1 360px;
+  min-width: 280px;
+}
+
+.mo-card h3 {
+  font-size: 23px;
+}
+
+.mo-price {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 0;
+  margin: 12px 0 8px;
+}
+
+.mo-price b {
+  font-size: 44px;
+}
+
+.mo-price span {
+  font-size: 14px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef4fb;
+  color: #0b4db5;
+}
+
+.mo__enq {
+  text-align: center;
+  margin: 30px 0 0;
+  color: #5b6b80;
+  font-weight: 600;
+}
+
+.mo__enq a {
+  color: #0b4db5;
+  font-weight: 800;
+}
+
+.co-sum__gst {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #5b6b80;
+  letter-spacing: 0;
+  text-align: right;
+}
+
+.dd-one {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.co-f select {
+  border: 1.5px solid #dbe6ef;
+  border-radius: 14px;
+  padding: 13px 14px;
+  font: 500 15px var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+  color: #0e1b2e;
+  background: #f8fbfd;
+  outline: 0;
+}
+
+.co-f select:focus {
+  border-color: #3f8cff;
+  box-shadow: 0 0 0 4px #3f8cff26;
+  background: #fff;
+}
+
+.co-done .dd-note {
+  font-size: 13px;
+  color: #8a99ab;
+  margin-top: -8px;
+}
+
+@media (max-width: 760px) {
+  .mo {
+    margin-top: 54px;
+  }
+
+  .mo-card {
+    flex-basis: 100%;
+  }
 }

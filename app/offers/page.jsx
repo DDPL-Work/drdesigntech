@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import Reveal from '@/components/ui/Reveal';
@@ -19,7 +20,10 @@ export default function OffersPage() {
   const [region, setRegion] = useState('india');
 
   const claimOffer = (plan) => {
-    writeSessionJson('dd-bf-order', { plan: plan.id, region });
+    writeSessionJson('dd-bf-order', {
+      plan: plan.id,
+      region: plan.more ? 'india' : region,
+    });
     router.push('/checkout');
   };
 
@@ -115,7 +119,7 @@ export default function OffersPage() {
           </div>
 
           <div className="bf-grid">
-            {OFFER_PLANS.filter((plan) => !plan.season).map((plan, idx) => (
+            {OFFER_PLANS.filter((plan) => !plan.season && !plan.more).map((plan, idx) => (
               <Reveal
                 key={plan.id}
                 className={`bf-card${idx === 0 ? ' is-feat' : ''}`}
@@ -214,6 +218,61 @@ export default function OffersPage() {
               </ul>
             </Reveal>
           )}
+
+          <div className="mo" id="offers-more">
+            <div className="head center">
+              <Reveal as="span" className="eyebrow center">
+                More offers
+              </Reveal>
+              <Reveal as="h2" className="h2">
+                Websites, ads &amp; <span className="hl">social media packages</span>
+              </Reveal>
+              <Reveal as="p" className="mo__lead">
+                Fixed India pricing in ₹. Claim an offer, share your details and our team
+                connects with you within 15 minutes.
+              </Reveal>
+            </div>
+
+            <div className="mo-grid">
+              {OFFER_PLANS.filter((plan) => plan.more).map((plan, idx) => (
+                <Reveal key={plan.id} className="bf-card mo-card" delay={idx * 0.08}>
+                  <span className="bf-card__tag">{plan.tag}</span>
+                  <span className="bf-card__ic" aria-hidden="true">
+                    {plan.icon}
+                  </span>
+                  <h3>{plan.title}</h3>
+                  <p className="bf-card__sub">{plan.sub}</p>
+                  <div className="bf-price mo-price">
+                    <b>{plan.price.india}</b>
+                    <span>{plan.gst}</span>
+                  </div>
+                  <ul>
+                    {plan.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    className="btn btn-blue btn-glow bf-card__cta"
+                    onClick={() => claimOffer(plan)}
+                  >
+                    <span>Claim this offer</span> <span className="arr">→</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="bf-card__ask"
+                    onClick={() => openLeadModal('quote')}
+                  >
+                    Ask a question first
+                  </button>
+                </Reveal>
+              ))}
+            </div>
+
+            <Reveal as="p" className="mo__enq">
+              Need something different? <Link href="/enquiry">Send us an enquiry →</Link>
+            </Reveal>
+          </div>
 
           <Reveal className="bf-notes">
             <p>

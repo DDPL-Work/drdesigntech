@@ -4,15 +4,17 @@ import { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import SnowCanvas from '@/components/Offers/SnowCanvas';
-import { CONTACT_EMAIL } from '@/components/Offers/offersData';
+import { submitFormApi } from '@/utils/api';
 
-const HIDE_ON_ROUTES = ['/offers', '/checkout', '/payment'];
+const HIDE_ON_ROUTES = ['/offers', '/checkout', '/payment', '/enquiry', '/thank-you'];
 
 export default function OfferPopup() {
   const pathname = usePathname() || '/';
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [notified, setNotified] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const isOfferFlow = HIDE_ON_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
@@ -58,15 +60,28 @@ export default function OfferPopup() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+
     const formData = new FormData(e.currentTarget);
-    const email = formData.get('email');
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-      'Offer alerts sign-up'
-    )}&body=${encodeURIComponent(
-      `Please send Black Friday & Christmas offer alerts and the newsletter to ${email}.`
-    )}`;
+    const email = String(formData.get('email') || '').trim();
+
+    setError('');
+    setSubmitting(true);
+    const result = await submitFormApi({
+      formType: 'newsletter',
+      email,
+      source: 'Offer alerts popup',
+      page: window.location.href,
+    });
+    setSubmitting(false);
+
+    if (!result.ok) {
+      setError(result.error || 'Unable to subscribe right now.');
+      return;
+    }
+
     setNotified(true);
   };
 
@@ -141,7 +156,7 @@ export default function OfferPopup() {
             <div className="opop__nl">
               {notified ? (
                 <p className="opop__ok">
-                  ✓ Thanks! Send the email that just opened to confirm your offer alerts.
+                  ✓ Subscribed! Check your inbox for our welcome email &amp; offer alerts.
                 </p>
               ) : (
                 <form onSubmit={handleSubmit}>
@@ -157,8 +172,15 @@ export default function OfferPopup() {
                       placeholder="Enter your email"
                       autoComplete="email"
                     />
-                    <button type="submit">Notify me</button>
+                    <button type="submit" disabled={submitting}>
+                      {submitting ? 'Saving…' : 'Notify me'}
+                    </button>
                   </div>
+                  {error && (
+                    <small style={{ display: 'block', color: '#ffd2d2', marginTop: 6 }}>
+                      {error}
+                    </small>
+                  )}
                 </form>
               )}
             </div>

@@ -34,8 +34,12 @@ function PaymentContent({ order, plan, details, orderId }) {
   const region = order.region;
   const amount = plan.price[region];
   const payUrl = PAYMENT_LINKS[plan.id]?.[region] || '';
-  const durationLabel = plan.season === 'christmas' ? '2 months' : '1 month';
-  const seasonLabel = plan.season === 'christmas' ? 'Christmas' : 'Black Friday';
+  const durationLabel = plan.dur || (plan.season === 'christmas' ? '2 months' : '1 month');
+  const seasonLabel = plan.more
+    ? 'Package'
+    : plan.season === 'christmas'
+      ? 'Christmas'
+      : 'Black Friday';
 
   const summaryBody = `${seasonLabel} order ${orderId}
 Plan: ${plan.title} (${durationLabel}) — ${amount}

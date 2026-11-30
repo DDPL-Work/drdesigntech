@@ -5,7 +5,7 @@ import Link from 'next/link';
 export function CheckoutSteps({ at }) {
   return (
     <ol className="co-steps" aria-label="Checkout steps">
-      {['Choose plan', 'Your details', 'Payment'].map((label, idx) => (
+      {['Choose plan', 'Your details', 'Confirmation'].map((label, idx) => (
         <li key={label} className={idx < at ? 'done' : idx === at ? 'on' : ''}>
           <span>{idx < at ? '✓' : idx + 1}</span>
           {label}
@@ -19,7 +19,11 @@ export function OrderSummary({ plan, region, children }) {
   return (
     <aside className="co-sum">
       <span className="co-sum__k">
-        {plan.season === 'christmas' ? '🎄 Christmas order' : 'Black Friday order'}
+        {plan.more
+          ? 'Package enquiry'
+          : plan.season === 'christmas'
+            ? '🎄 Christmas order'
+            : 'Black Friday order'}
       </span>
       <div className="co-sum__plan">
         <span aria-hidden="true">{plan.icon}</span>
@@ -39,11 +43,14 @@ export function OrderSummary({ plan, region, children }) {
       </div>
       <div className="co-sum__row">
         <span>Duration</span>
-        <b>{plan.season === 'christmas' ? '2 months' : '1 month'}</b>
+        <b>{plan.dur || (plan.season === 'christmas' ? '2 months' : '1 month')}</b>
       </div>
       <div className="co-sum__total">
         <span>Total</span>
-        <b>{plan.price[region]}</b>
+        <b>
+          {plan.price[region]}
+          {plan.gst && <small className="co-sum__gst">{plan.gst}</small>}
+        </b>
       </div>
       {children}
       <Link href="/offers" className="co-sum__change">
