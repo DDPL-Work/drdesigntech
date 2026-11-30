@@ -22,7 +22,8 @@ export async function submitFormApi(payload, timeoutMs = 12000) {
       data,
       error: data?.error || (response.ok ? null : 'Request failed'),
     };
-  } catch {
+  } catch (err) {
+    console.error('[API /api/enquiry] Network error:', err);
     return {
       ok: false,
       data: null,
