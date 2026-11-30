@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import Reveal from '@/components/ui/Reveal';
 import { openWhatsApp } from '@/utils/whatsapp';
+import { submitFormApi } from '@/utils/api';
 
 const webIcon = '/assets/icons/web.svg';
 const appIcon = '/assets/icons/app.svg';
@@ -269,8 +271,9 @@ function GrowthDashboard() {
 }
 
 export default function FreeConsultation() {
+  const router = useRouter();
   const [selectedNeed, setSelectedNeed] = useState('Web Development');
-  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const handleUrlParams = () => {
@@ -314,21 +317,40 @@ export default function FreeConsultation() {
     };
   }, []);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+
     const formData = new FormData(e.currentTarget);
-    const name = formData.get('name');
-    const phone = formData.get('phone');
-    const email = formData.get('email');
-    const message = formData.get('message');
+    const name = String(formData.get('name') || '').trim();
+    const phone = String(formData.get('phone') || '').trim();
+    const email = String(formData.get('email') || '').trim();
+    const message = String(formData.get('message') || '').trim();
 
-    const text = `Hi Dr. Design, I'd like a free plan.
-Service: ${selectedNeed}
-Name: ${name}
-Phone: ${phone}${email ? `\nEmail: ${email}` : ''}${message ? `\nMessage: ${message}` : ''}`;
+    setSubmitting(true);
+    const result = await submitFormApi({
+      formType: 'consultation',
+      name,
+      phone,
+      email,
+      service: selectedNeed,
+      message,
+      source: 'Free consultation form',
+      page: window.location.href,
+    });
 
-    openWhatsApp('917217052558', text);
-    setSubmitted(true);
+    try {
+      sessionStorage.setItem(
+        'dd-enquiry',
+        JSON.stringify({ name, service: selectedNeed, ok: result.ok })
+      );
+      window.dispatchEvent(new Event('dd-enquiry-change'));
+    } catch {
+      // ignore storage errors
+    }
+
+    setSubmitting(false);
+    router.push('/thank-you');
   };
 
   return (
@@ -514,27 +536,19 @@ Phone: ${phone}${email ? `\nEmail: ${email}` : ''}${message ? `\nMessage: ${mess
             />
           </label>
 
-          {/* WhatsApp Success Notice */}
-          {submitted && (
-            <motion.div
-              className="sent p-[14px_16px] rounded-[14px] bg-[#ddf5e6] text-[#14532d] font-bold text-[14px]"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              Thanks! Press send in WhatsApp — our team replies within one business day.
-            </motion.div>
-          )}
-
           {/* Submit Button */}
           <div>
             <button
               type="submit"
+              disabled={submitting}
               className="btn btn-blue btn-glow group inline-flex items-center justify-center gap-2.5 min-h-[56px] px-[34px] rounded-full font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[16px] text-white bg-[#0b4db5] shadow-[0_14px_26px_-12px_rgba(11,77,181,0.8),inset_0_1px_rgba(255,255,255,0.25)] hover:bg-[#083a88] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer max-sm:w-full"
             >
-              Get my free plan{' '}
-              <span className="arr transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">
-                →
-              </span>
+              {submitting ? 'Sending…' : 'Get my free plan'}{' '}
+              {!submitting && (
+                <span className="arr transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">
+                  →
+                </span>
+              )}
             </button>
           </div>
         </Reveal>

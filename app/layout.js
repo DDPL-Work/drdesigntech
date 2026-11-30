@@ -1,5 +1,6 @@
 import "./globals.css";
 import dynamic from "next/dynamic";
+import Script from "next/script";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import Footer from "@/components/layout/Footer/Footer";
 import Navbar from "@/components/layout/Navbar/Navbar";
@@ -73,6 +74,10 @@ export const metadata = {
     apple: "/apple-touch-icon.png",
   },
   manifest: "/site.webmanifest",
+
+  verification: {
+    google: "WGiEyhTVDZRSBQyUph4lRHzHJxErptE-TnWnCP7Qxpo",
+  },
 };
 
 export const viewport = {
@@ -104,6 +109,46 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className={plusJakartaSans.className}>
+        {/* Google Tag Manager / Ads */}
+        <Script
+          id="gtm-script"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-MRG3MFWH"
+          strategy="afterInteractive"
+        />
+        <Script id="gtag-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          `}
+        </Script>
+
+        {/* Meta Pixel Code */}
+        <Script id="meta-pixel" strategy="afterInteractive">
+          {`
+            !function(f,b,e,v,n,t,s)
+            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t,s)}(window, document,'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', '1027300750422495');
+            fbq('track', 'PageView');
+          `}
+        </Script>
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            src="https://www.facebook.com/tr?id=1027300750422495&ev=PageView&noscript=1"
+            alt=""
+          />
+        </noscript>
+
         <div className="site flex flex-col min-h-screen overflow-x-clip">
           <Navbar />
           <main className="grow flex flex-col overflow-x-clip">

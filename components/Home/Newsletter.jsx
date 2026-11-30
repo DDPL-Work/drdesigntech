@@ -1,26 +1,41 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { submitFormApi } from '@/utils/api';
 
 const seoIcon = '/assets/icons/seo.svg';
 const socialIcon = '/assets/icons/social.svg';
 const adsIcon = '/assets/icons/ads.svg';
 
-const NEWSLETTER_EMAIL = "contact@drdesigntech.com";
-
 const Newsletter = () => {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+
     const formData = new FormData(e.currentTarget);
-    const email = formData.get("email");
-    window.location.href = `mailto:${NEWSLETTER_EMAIL}?subject=${encodeURIComponent(
-      "Newsletter sign-up"
-    )}&body=${encodeURIComponent(
-      `Please add ${email} to the Dr. Design newsletter.`
-    )}`;
+    const email = String(formData.get('email') || '').trim();
+
+    setError('');
+    setSubmitting(true);
+    const result = await submitFormApi({
+      formType: 'newsletter',
+      email,
+      source: 'Newsletter section',
+      page: window.location.href,
+    });
+    setSubmitting(false);
+
+    if (!result.ok) {
+      setError(result.error || 'Unable to subscribe right now. Please try again.');
+      return;
+    }
+
     setSubmitted(true);
   };
 
@@ -28,7 +43,7 @@ const Newsletter = () => {
     <section className="pb-[70px] overflow-hidden" aria-labelledby="nl-title">
       <div className="wrap">
         <motion.div
-          className="nl__panel relative overflow-hidden isolate flex flex-wrap items-center justify-between gap-x-10 gap-y-5.5 p-7 sm:p-10 md:p-12 rounded-[32px] bg-white shadow-[18px_22px_44px_rgba(20,84,120,0.14),-12px_-12px_28px_rgba(255,255,255,0.9)]"
+          className="nl__panel relative overflow-hidden isolate flex flex-wrap items-center justify-between gap-x-10 gap-y-5.5 p-[clamp(28px,4vw,48px)_clamp(24px,5vw,56px)] rounded-[32px] bg-white shadow-[18px_22px_44px_rgba(20,84,120,0.14),-12px_-12px_28px_rgba(255,255,255,0.9)]"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
@@ -102,8 +117,11 @@ const Newsletter = () => {
             </h2>
 
             <p className="m-0 text-[#44546a] leading-[1.65] text-base">
-              Website, SEO, social media ads and automation ideas for growing businesses. One email a month — no spam.
+              Website, SEO, social media ads and automation ideas for growing businesses — plus first access to our offers. One email a month, no spam.
             </p>
+            <Link href="/offers" className="nl__offer">
+              🔥 Black Friday &amp; 🎄 Christmas offers live — <b>from ₹6,599 / $69</b> →
+            </Link>
           </div>
 
           {/* Form / Success State */}
@@ -112,33 +130,39 @@ const Newsletter = () => {
               <span className="w-9 h-9 rounded-full grid place-items-center text-white bg-[#25aa5a] shrink-0 font-bold">
                 ✓
               </span>
-              <span>Thanks! Send the email that just opened to confirm.</span>
+              <span>Thanks for subscribing! Check your inbox for our welcome email.</span>
             </div>
           ) : (
-            <form
-              onSubmit={handleSubmit}
-              className="flex-[1_1_380px] max-w-[520px] flex flex-col sm:flex-row gap-2 p-2 rounded-[22px] sm:rounded-full bg-[#eef6f9] shadow-[inset_4px_4px_9px_rgba(20,84,120,0.12),inset_-4px_-4px_9px_#ffffff]"
-            >
-              <label htmlFor="nl-email" className="sr-only">
-                Email address
-              </label>
-              <input
-                id="nl-email"
-                name="email"
-                type="email"
-                required
-                placeholder="Enter your email"
-                autoComplete="email"
-                className="flex-1 min-w-0 border-0 bg-transparent px-4.5 py-3 sm:py-0 font-medium text-[15.5px] text-[#0e1b2e] outline-none"
-              />
-              <button
-                type="submit"
-                className="btn btn-glow min-h-[52px] w-full sm:w-auto cursor-pointer"
+            <div className="flex-[1_1_380px] max-w-[520px] flex flex-col gap-2">
+              <form
+                onSubmit={handleSubmit}
+                className="flex flex-col sm:flex-row gap-2 p-2 rounded-[22px] sm:rounded-full bg-[#eef6f9] shadow-[inset_4px_4px_9px_rgba(20,84,120,0.12),inset_-4px_-4px_9px_#ffffff]"
               >
-                <span>Subscribe</span>
-                <span className="arr">→</span>
-              </button>
-            </form>
+                <label htmlFor="nl-email" className="sr-only">
+                  Email address
+                </label>
+                <input
+                  id="nl-email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="Enter your email"
+                  autoComplete="email"
+                  className="flex-1 min-w-0 border-0 bg-transparent px-4.5 py-3 sm:py-0 font-medium text-[15.5px] text-[#0e1b2e] outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="btn btn-blue btn-glow min-h-[52px] w-full sm:w-auto cursor-pointer"
+                >
+                  <span>{submitting ? 'Subscribing…' : 'Subscribe'}</span>
+                  {!submitting && <span className="arr">→</span>}
+                </button>
+              </form>
+              {error && (
+                <p className="m-0 text-[13px] font-semibold text-[#d9363e] px-2">{error}</p>
+              )}
+            </div>
           )}
         </motion.div>
       </div>

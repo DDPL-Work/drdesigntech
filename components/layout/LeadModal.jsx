@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef } from "react";
-import { openWhatsApp } from "@/utils/whatsapp";
+import { useRouter } from "next/navigation";
+import { submitFormApi } from "@/utils/api";
 
 const globeSvg = '/assets/icons/globe.svg';
 const webSvg = '/assets/icons/web.svg';
@@ -60,11 +61,14 @@ function ConfettiBurst() {
 }
 
 export default function LeadModal({ delay = 9000 }) {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [activeTab, setActiveTab] = useState("quote");
   const [submittedType, setSubmittedType] = useState("");
   const [selectedService, setSelectedService] = useState("Website");
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState("");
   const nameInputRef = useRef(null);
 
   const closeModal = () => {
@@ -160,31 +164,67 @@ export default function LeadModal({ delay = 9000 }) {
     };
   }, [isOpen, activeTab]);
 
-  const handleQuoteSubmit = (e) => {
+  const handleQuoteSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+
     const formData = new FormData(e.currentTarget);
-    const name = formData.get("name");
-    const phone = formData.get("phone");
-    const note = formData.get("note");
+    const name = String(formData.get("name") || "").trim();
+    const phone = String(formData.get("phone") || "").trim();
+    const email = String(formData.get("email") || "").trim();
+    const message = String(formData.get("note") || "").trim();
 
-    const message = `Hi Dr. Design, I'd like a free quote.
-Name: ${name}
-Phone: ${phone}
-Service: ${selectedService}${note ? `\nDetails: ${note}` : ""}`;
+    setFormError("");
+    setSubmitting(true);
+    const result = await submitFormApi({
+      formType: "quote",
+      name,
+      phone,
+      email,
+      service: selectedService,
+      message,
+      source: "Free quote pop-up",
+      page: window.location.href,
+    });
 
-    openWhatsApp("917217052558", message);
-    setSubmittedType("quote");
+    try {
+      sessionStorage.setItem(
+        "dd-enquiry",
+        JSON.stringify({ name, service: selectedService, ok: result.ok })
+      );
+      window.dispatchEvent(new Event("dd-enquiry-change"));
+    } catch {
+      // ignore storage errors
+    }
+
+    setSubmitting(false);
+    setIsOpen(false);
+    setIsClosing(false);
+    router.push("/thank-you");
   };
 
-  const handleNewsletterSubmit = (e) => {
+  const handleNewsletterSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+
     const formData = new FormData(e.currentTarget);
-    const email = formData.get("email");
-    const subject = encodeURIComponent("Newsletter sign-up");
-    const body = encodeURIComponent(
-      `Please add ${email} to the Dr. Design newsletter.`
-    );
-    window.location.href = `mailto:contact@drdesigntech.com?subject=${subject}&body=${body}`;
+    const email = String(formData.get("email") || "").trim();
+
+    setFormError("");
+    setSubmitting(true);
+    const result = await submitFormApi({
+      formType: "newsletter",
+      email,
+      source: "Free quote modal — Newsletter tab",
+      page: window.location.href,
+    });
+    setSubmitting(false);
+
+    if (!result.ok) {
+      setFormError(result.error || "Unable to subscribe right now. Please try again.");
+      return;
+    }
+
     setSubmittedType("news");
   };
 
@@ -311,6 +351,7 @@ Service: ${selectedService}${note ? `\nDetails: ${note}` : ""}`;
               onClick={() => {
                 setActiveTab("quote");
                 setSubmittedType("");
+                setFormError("");
               }}
             >
               Free quote
@@ -325,6 +366,7 @@ Service: ${selectedService}${note ? `\nDetails: ${note}` : ""}`;
               onClick={() => {
                 setActiveTab("news");
                 setSubmittedType("");
+                setFormError("");
               }}
             >
               Newsletter
@@ -360,8 +402,8 @@ Service: ${selectedService}${note ? `\nDetails: ${note}` : ""}`;
               </h3>
               <p className="m-0 text-[#44546a] text-[14.5px] leading-[1.6]">
                 {submittedType === "quote"
-                  ? "Press send in WhatsApp and our team will reply within one business day."
-                  : "Send the email that just opened to confirm your sign-up."}
+                  ? "We've received your request and our team will reply within one business day."
+                  : "Check your inbox — we've sent your welcome confirmation email."}
               </p>
               <button
                 type="button"
@@ -402,48 +444,65 @@ Service: ${selectedService}${note ? `\nDetails: ${note}` : ""}`;
                 })}
               </div>
 
-              {/* Input: Name */}
+              {/* Inputs: Name & Number */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1.5 text-[13px] sm:text-[13.5px] font-bold text-[#0e1b2e]">
+                  Name *
+                  <input
+                    ref={nameInputRef}
+                    name="name"
+                    required
+                    placeholder="Your full name"
+                    autoComplete="name"
+                    className="font-['Plus_Jakarta_Sans'] font-medium text-[16px] sm:text-[14.5px] px-3.5 sm:px-4 py-2.5 rounded-[14px] border-0 bg-[#e6f3f6] text-[#0e1b2e] placeholder-[#5b6b80] outline-none w-full box-border shadow-[inset_4px_4px_8px_rgba(20,84,120,0.13),inset_-4px_-4px_8px_rgba(255,255,255,0.95)]"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1.5 text-[13px] sm:text-[13.5px] font-bold text-[#0e1b2e]">
+                  Number *
+                  <input
+                    name="phone"
+                    required
+                    type="tel"
+                    placeholder="+91 9xxxx xxxxx"
+                    autoComplete="tel"
+                    className="font-['Plus_Jakarta_Sans'] font-medium text-[16px] sm:text-[14.5px] px-3.5 sm:px-4 py-2.5 rounded-[14px] border-0 bg-[#e6f3f6] text-[#0e1b2e] placeholder-[#5b6b80] outline-none w-full box-border shadow-[inset_4px_4px_8px_rgba(20,84,120,0.13),inset_-4px_-4px_8px_rgba(255,255,255,0.95)]"
+                  />
+                </label>
+              </div>
+
+              {/* Input: Email */}
               <label className="flex flex-col gap-1.5 text-[13px] sm:text-[13.5px] font-bold text-[#0e1b2e]">
-                Your name *
+                Email *
                 <input
-                  ref={nameInputRef}
-                  name="name"
+                  name="email"
                   required
-                  placeholder="Your name"
-                  autoComplete="name"
+                  type="email"
+                  placeholder="you@company.com"
+                  autoComplete="email"
                   className="font-['Plus_Jakarta_Sans'] font-medium text-[16px] sm:text-[14.5px] px-3.5 sm:px-4 py-2.5 rounded-[14px] border-0 bg-[#e6f3f6] text-[#0e1b2e] placeholder-[#5b6b80] outline-none w-full box-border shadow-[inset_4px_4px_8px_rgba(20,84,120,0.13),inset_-4px_-4px_8px_rgba(255,255,255,0.95)]"
                 />
               </label>
 
-              {/* Input: Phone */}
+              {/* Input: Project information */}
               <label className="flex flex-col gap-1.5 text-[13px] sm:text-[13.5px] font-bold text-[#0e1b2e]">
-                Phone / WhatsApp *
-                <input
-                  name="phone"
-                  required
-                  type="tel"
-                  placeholder="+91 9xxxx xxxxx"
-                  autoComplete="tel"
-                  className="font-['Plus_Jakarta_Sans'] font-medium text-[16px] sm:text-[14.5px] px-3.5 sm:px-4 py-2.5 rounded-[14px] border-0 bg-[#e6f3f6] text-[#0e1b2e] placeholder-[#5b6b80] outline-none w-full box-border shadow-[inset_4px_4px_8px_rgba(20,84,120,0.13),inset_-4px_-4px_8px_rgba(255,255,255,0.95)]"
-                />
-              </label>
-
-              {/* Input: Note */}
-              <label className="flex flex-col gap-1.5 text-[13px] sm:text-[13.5px] font-bold text-[#0e1b2e]">
-                Anything else? (optional)
-                <input
+                Project information *
+                <textarea
                   name="note"
-                  placeholder="e.g. new website for my clinic"
-                  className="font-['Plus_Jakarta_Sans'] font-medium text-[16px] sm:text-[14.5px] px-3.5 sm:px-4 py-2.5 rounded-[14px] border-0 bg-[#e6f3f6] text-[#0e1b2e] placeholder-[#5b6b80] outline-none w-full box-border shadow-[inset_4px_4px_8px_rgba(20,84,120,0.13),inset_-4px_-4px_8px_rgba(255,255,255,0.95)]"
+                  required
+                  rows={3}
+                  placeholder="Tell us about your project — goals, pages/features, timeline and budget"
+                  className="font-['Plus_Jakarta_Sans'] font-medium text-[16px] sm:text-[14.5px] px-3.5 sm:px-4 py-2.5 rounded-[14px] border-0 bg-[#e6f3f6] text-[#0e1b2e] placeholder-[#5b6b80] outline-none w-full box-border resize-y shadow-[inset_4px_4px_8px_rgba(20,84,120,0.13),inset_-4px_-4px_8px_rgba(255,255,255,0.95)]"
                 />
               </label>
 
               {/* Submit Button with Animated Conic Border & Golden Shimmer Face */}
-              <button type="submit" className="btn btn-glow lp__submit">
-                <span>Get my free quote</span> <span className="arr">→</span>
+              <button type="submit" disabled={submitting} className="btn btn-glow lp__submit">
+                <span>{submitting ? "Sending…" : "Get my free quote"}</span>{" "}
+                {!submitting && <span className="arr">→</span>}
               </button>
               <small className="text-center text-[#6b7b90] text-[12px] m-0 block">
-                Opens WhatsApp with your details · no spam, ever
+                We reply within one business day · no spam, ever
               </small>
             </form>
           ) : (
@@ -481,8 +540,14 @@ Service: ${selectedService}${note ? `\nDetails: ${note}` : ""}`;
               </label>
 
               {/* Submit Button with Animated Conic Border & Golden Shimmer Face */}
-              <button type="submit" className="btn btn-glow lp__submit">
-                <span>Subscribe free</span> <span className="arr">→</span>
+              {formError && activeTab === "news" && (
+                <p className="m-0 text-[13px] font-semibold text-[#d9363e] text-center">
+                  {formError}
+                </p>
+              )}
+              <button type="submit" disabled={submitting} className="btn btn-glow lp__submit">
+                <span>{submitting ? "Subscribing…" : "Subscribe free"}</span>{" "}
+                {!submitting && <span className="arr">→</span>}
               </button>
               <small className="text-center text-[#6b7b90] text-[12px] m-0 block">
                 One email a month · unsubscribe anytime
