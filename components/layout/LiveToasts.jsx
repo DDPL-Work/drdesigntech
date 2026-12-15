@@ -57,8 +57,21 @@ const toastItems = [
 export default function LiveToasts() {
   const [currentIndex, setCurrentIndex] = useState(-1);
   const [isDismissed, setIsDismissed] = useState(false);
+  const [isNavOpen, setIsNavOpen] = useState(() =>
+    typeof document !== "undefined" ? document.body.classList.contains("nav-open") : false
+  );
   const [timerKey, setTimerKey] = useState(0);
   const hideTimerRef = useRef(null);
+
+  useEffect(() => {
+    const handleNavToggle = (e) => {
+      const open = Boolean(e.detail?.open);
+      setIsNavOpen(open);
+      if (open) setCurrentIndex(-1);
+    };
+    window.addEventListener("dd-nav-toggle", handleNavToggle);
+    return () => window.removeEventListener("dd-nav-toggle", handleNavToggle);
+  }, []);
 
   useEffect(() => {
     try {
@@ -76,8 +89,12 @@ export default function LiveToasts() {
     let toastCounter = 0;
 
     const showNextToast = () => {
-      // Don't show toast if lead modal or a dialog is open
-      if (document.querySelector('.lp[role="dialog"]') || document.querySelector('[role="dialog"]')) {
+      // Don't show toast if lead modal, a dialog, or the mobile nav overlay is open
+      if (
+        document.body.classList.contains("nav-open") ||
+        document.querySelector('.lp[role="dialog"]') ||
+        document.querySelector('[role="dialog"]')
+      ) {
         return;
       }
 
@@ -113,7 +130,7 @@ export default function LiveToasts() {
   };
 
   const activeToast = toastItems[currentIndex];
-  if (isDismissed || !activeToast) return null;
+  if (isDismissed || isNavOpen || !activeToast) return null;
 
   const isExternal = activeToast.href.startsWith("http");
 
