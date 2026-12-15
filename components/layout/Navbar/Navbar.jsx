@@ -114,49 +114,49 @@ const servicesData = [
     title: 'Website Development',
     sub: 'Fast, SEO-ready business websites',
     icon: '/assets/icons/web.svg',
-    href: '/know-that-what-work-we-do#web'
+    href: '/know-that-what-work-we-do/web-development'
   },
   {
     id: 'app',
     title: 'Mobile App Development',
     sub: 'Android & iOS apps with admin panel',
     icon: '/assets/icons/app.svg',
-    href: '/know-that-what-work-we-do#app'
+    href: '/know-that-what-work-we-do/mobile-app'
   },
   {
     id: 'chat',
     title: 'AI Chatbots & Agents',
     sub: 'AI chatbots for WhatsApp & web',
     icon: '/assets/icons/chat.svg',
-    href: '/know-that-what-work-we-do#chat'
+    href: '/know-that-what-work-we-do/ai-automation-service'
   },
   {
     id: 'erp',
     title: 'ERP & CRM Software',
     sub: 'ERP & CRM built around your workflow',
     icon: '/assets/icons/erp.svg',
-    href: '/know-that-what-work-we-do#erp'
+    href: '/know-that-what-work-we-do/erp-crm'
   },
   {
     id: 'seo',
     title: 'SEO & Google Ads',
     sub: 'Rank on Google & run search ads',
     icon: '/assets/icons/seo.svg',
-    href: '/know-that-what-work-we-do#seo'
+    href: '/know-that-what-work-we-do/seo-ads'
   },
   {
     id: 'social',
     title: 'Social Media Management',
     sub: 'Instagram, Meta & LinkedIn growth',
     icon: '/assets/icons/social.svg',
-    href: '/know-that-what-work-we-do#social'
+    href: '/know-that-what-work-we-do/social-media'
   },
   {
     id: 'geo',
     title: 'GIS & Remote Sensing',
     sub: 'GIS mapping & survey digitisation',
     icon: '/assets/icons/geo.svg',
-    href: '/know-that-what-work-we-do#geo'
+    href: '/know-that-what-work-we-do/geospatial-gis'
   }
 ];
 
@@ -181,7 +181,15 @@ export default function Navbar() {
   const [hoveredHref, setHoveredHref] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [prevPathname, setPrevPathname] = useState(pathname);
   const leaveTimerRef = useRef(null);
+
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    setMenuOpen(false);
+    setServicesOpen(false);
+    setHoveredHref(null);
+  }
 
   useEffect(() => {
     const checkMobile = () => {
@@ -210,12 +218,6 @@ export default function Navbar() {
       }
     };
   }, []);
-
-  useEffect(() => {
-    setMenuOpen(false);
-    setServicesOpen(false);
-    setHoveredHref(null);
-  }, [pathname]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -543,6 +545,30 @@ export default function Navbar() {
             {/* Header Right Actions */}
             <div className="header__actions">
               {!(isMobile && menuOpen) && (
+                <a
+                  href="https://clients.drdesigntech.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-neu dda-login"
+                  aria-label="Client Login"
+                  title="Client Login"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+                  </svg>
+                  <span>Client Login</span>
+                </a>
+              )}
+              {!(isMobile && menuOpen) && (
                 <button
                   type="button"
                   className="btn btn-blue shine hcta"
@@ -672,7 +698,7 @@ export default function Navbar() {
                     })}
                   </div>
 
-                  {/* Mobile Quick Action Buttons */}
+                  {/* Mobile Quick Action Buttons + Socials (single line) */}
                   <div className="mnav__row">
                     <a href="tel:+917217052558" className="btn btn-neu">
                       <svg
@@ -688,7 +714,7 @@ export default function Navbar() {
                       >
                         <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
                       </svg>
-                      Call
+                      <span>Call</span>
                     </a>
                     <a
                       href="https://wa.me/917217052558?text=Hi%20Dr.%20Design%2C%20I%20would%20like%20to%20discuss%20a%20project."
@@ -715,13 +741,60 @@ export default function Navbar() {
                         <path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.4L3 21z" />
                         <path d="M9 9.5c.3 1.8 1.7 3.6 3.6 4.6l1.3-1.1 2 .9c-.2 1-1.1 1.6-2.1 1.6-3 0-6.4-3.4-6.4-6.4 0-1 .6-1.9 1.6-2.1l.9 2-1 1z" />
                       </svg>
-                      WhatsApp
+                      <span>WhatsApp</span>
                     </a>
-                  </div>
 
+                    <div className="mnav__soc">
+                      <a
+                        href="https://www.instagram.com/drdesigntechnology/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mnav__soc-btn"
+                        aria-label="Instagram"
+                      >
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <rect x="3" y="3" width="18" height="18" rx="5" />
+                          <circle cx="12" cy="12" r="4" />
+                          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                        </svg>
+                      </a>
+                      <a
+                        href="https://www.linkedin.com/company/drdesignpvtltd/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mnav__soc-btn"
+                        aria-label="LinkedIn"
+                      >
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <rect x="3" y="3" width="18" height="18" rx="3" />
+                          <path d="M8 10.5V17M8 7.2v.1M12 17v-6.5M12 13.2a2.7 2.7 0 0 1 5 0V17" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
                   <button
                     type="button"
-                    className="btn btn-blue"
+                    className="btn btn-blue btn-glow"
                     style={{ marginTop: 8, color: '#fff' }}
                     onClick={() => {
                       setMenuOpen(false);
@@ -729,56 +802,30 @@ export default function Navbar() {
                     }}
                   >
                     Get a free proposal
-                  </button> 
+                  </button>
 
-                  {/* Mobile Socials */}
-                  <div className="mnav__soc">
-                    <a
-                      href="https://www.instagram.com/drdesigntechnology/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mnav__soc-btn"
-                      aria-label="Instagram"
+
+                  <a
+                    href="https://clients.drdesigntech.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-blue dda-login-m"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
                     >
-                      <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <rect x="3" y="3" width="18" height="18" rx="5" />
-                        <circle cx="12" cy="12" r="4" />
-                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-                      </svg>
-                    </a>
-                    <a
-                      href="https://www.linkedin.com/company/drdesignpvtltd/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mnav__soc-btn"
-                      aria-label="LinkedIn"
-                    >
-                      <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <rect x="3" y="3" width="18" height="18" rx="3" />
-                        <path d="M8 10.5V17M8 7.2v.1M12 17v-6.5M12 13.2a2.7 2.7 0 0 1 5 0V17" />
-                      </svg>
-                    </a>
-                  </div>
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+                    </svg>
+                    <span>Client Login</span>
+                  </a>
                 </motion.nav>
               </>
             )}

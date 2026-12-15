@@ -11,6 +11,7 @@ const LeadModal = dynamic(() => import("./LeadModal"), { ssr: false });
 const OfferPopup = dynamic(() => import("./OfferPopup"), { ssr: false });
 const LiveToasts = dynamic(() => import("./LiveToasts"), { ssr: false });
 const Chatbot = dynamic(() => import("./Chatbot"), { ssr: false });
+const SmartToolsBundle = dynamic(() => import("../SmartTools/SmartToolsBundle"), { ssr: false });
 
 export default function FloatingActions() {
   const [isMobile, setIsMobile] = useState(false);
@@ -39,7 +40,7 @@ export default function FloatingActions() {
       <ScrollProgress />
 
       {/* Floating Notification Toasts (social proof alerts) */}
-      <LiveToasts />
+      {!isNavOpen && <LiveToasts />}
 
       {/* Back to Top button with SVG circular progress ring */}
       <BackToTop />
@@ -168,6 +169,9 @@ export default function FloatingActions() {
 
       {/* Black Friday & Christmas Offer Popup */}
       <OfferPopup />
+
+      {/* Smart Automation Layer: Quick Rail, Drawer, Proposal Builder, Booking, ROI, Search, Track, Nudge */}
+      <SmartToolsBundle />
     </>
   );
 }

@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Reveal from '@/components/ui/Reveal';
 import Newsletter from '@/components/Home/Newsletter';
 import SnowCanvas from '@/components/Offers/SnowCanvas';
+import SantaWatching from '@/components/Offers/SantaWatching';
 import {
   OFFER_PLANS,
   XMAS_PLAN,
@@ -82,6 +83,8 @@ export default function OffersPage() {
           </motion.div>
         </div>
       </section>
+
+      <SantaWatching />
 
       <section className="sec bf-plans">
         <div className="wrap">

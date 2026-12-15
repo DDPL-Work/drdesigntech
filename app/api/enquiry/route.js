@@ -86,6 +86,32 @@ function validateAndNormalize(body) {
     };
   }
 
+  if (formType === 'booking') {
+    const meetingTime = clean(body?.meetingTime, 120);
+    const meetingMode = clean(body?.meetingMode, 100);
+    if (!meetingTime) {
+      return { error: 'Please select a preferred call date and time slot.' };
+    }
+
+    return {
+      formType,
+      payload: {
+        name,
+        phone: clean(body?.phone, 30),
+        email,
+        company: clean(body?.company, 160),
+        topic: clean(body?.topic || body?.service || 'General Consultation', 140),
+        service: clean(body?.service || body?.topic || 'General Consultation', 140),
+        bookingRef: clean(body?.bookingRef, 60),
+        meetingTime,
+        meetingMode: meetingMode || 'Google Meet',
+        message: clean(body?.message, 2500),
+        source: clean(body?.source || 'Call booking', 120),
+        page: clean(body?.page, 500),
+      },
+    };
+  }
+
   if (formType === 'quote') {
     const message = clean(body?.message, 2500);
     if (message.length < 2) {
