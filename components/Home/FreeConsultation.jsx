@@ -274,6 +274,7 @@ export default function FreeConsultation() {
   const router = useRouter();
   const [selectedNeed, setSelectedNeed] = useState('Web Development');
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
 
   useEffect(() => {
     const handleUrlParams = () => {
@@ -322,11 +323,13 @@ export default function FreeConsultation() {
     if (submitting) return;
 
     const formData = new FormData(e.currentTarget);
+    const websiteHp = String(formData.get('website_hp') || '').trim();
     const name = String(formData.get('name') || '').trim();
     const phone = String(formData.get('phone') || '').trim();
     const email = String(formData.get('email') || '').trim();
     const message = String(formData.get('message') || '').trim();
 
+    setFormError('');
     setSubmitting(true);
     const result = await submitFormApi({
       formType: 'consultation',
@@ -335,9 +338,16 @@ export default function FreeConsultation() {
       email,
       service: selectedNeed,
       message,
+      website_hp: websiteHp,
       source: 'Free consultation form',
       page: window.location.href,
     });
+
+    if (!result.ok && (result.status === 400 || result.status === 403 || result.status === 429)) {
+      setSubmitting(false);
+      setFormError(result.error || 'Unable to submit right now. Please try again.');
+      return;
+    }
 
     try {
       sessionStorage.setItem(
@@ -459,6 +469,14 @@ export default function FreeConsultation() {
           className="form neu flex-[999_1_560px] min-w-0 p-[clamp(22px,4vw,40px)] flex flex-col gap-[22px] rounded-[34px] max-sm:rounded-[26px] bg-[#eaf6f8] shadow-[14px_14px_32px_rgba(20,84,120,0.14),-12px_-12px_28px_rgba(255,255,255,0.92)]"
           onSubmit={handleSubmit}
         >
+          <input
+            type="text"
+            name="website_hp"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="dda-hp"
+          />
           {/* Services Selector Grid */}
           <fieldset className="border-0 m-0 p-0 flex flex-col gap-3">
             <legend className="text-[14px] font-bold text-[#0e1b2e] mb-3">
@@ -535,6 +553,12 @@ export default function FreeConsultation() {
               className="font-medium text-[15px] p-[16px_18px] rounded-[16px] border-0 bg-[#e6f3f6] text-[#0e1b2e] outline-none shadow-[inset_5px_5px_10px_rgba(20,84,120,0.13),inset_-5px_-5px_10px_rgba(255,255,255,0.95)] placeholder-[#5b6b80] resize-y focus:ring-2 focus:ring-[#0b4db5]"
             />
           </label>
+
+          {formError && (
+            <p className="m-0 text-[13.5px] font-semibold text-[#d9363e]" role="alert">
+              {formError}
+            </p>
+          )}
 
           {/* Submit Button */}
           <div>

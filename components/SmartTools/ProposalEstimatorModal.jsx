@@ -147,7 +147,28 @@ function EstimatorInner({ closeModal, openModal, showToast, initialService }) {
 
     const refId = uid('DD-PRO');
     const nextState = { ...st, note: form.note.trim(), ref: refId, step: 4 };
+    const labels = st.svcs.map((id) => SVC_MAP[id]?.label || id);
+
+    const apiRes = await submitFormApi({
+      formType: 'quote',
+      name: contact.name,
+      email: contact.email,
+      phone: contact.phone,
+      service: labels.join(', '),
+      source: 'Service proposal builder',
+      website_hp: form.website_url,
+      page: typeof window !== 'undefined' ? window.location.href : '',
+      message: `Quote ref: ${refId}\nCompany: ${contact.company || '—'}\n\nRequirements:\n${estSummaryText(nextState)}\n\nMessage:\n${form.note.trim() || '—'}`,
+    });
+
+    if (!apiRes.ok && (apiRes.status === 400 || apiRes.status === 403 || apiRes.status === 429)) {
+      setSubmitting(false);
+      showToast(apiRes.error || 'Submission blocked by security policy.');
+      return;
+    }
+
     saveEst(nextState);
+    saveRef(refId, 'estimate', labels.join(', '));
 
     try {
       await downloadProposalPdf(nextState, contact);
@@ -155,19 +176,6 @@ function EstimatorInner({ closeModal, openModal, showToast, initialService }) {
       console.error(err);
       showToast('Could not create the PDF — please try again');
     }
-
-    const labels = st.svcs.map((id) => SVC_MAP[id]?.label || id);
-    saveRef(refId, 'estimate', labels.join(', '));
-
-    await submitFormApi({
-      formType: 'quote',
-      name: contact.name,
-      email: contact.email,
-      phone: contact.phone,
-      service: labels.join(', '),
-      source: 'Service proposal builder',
-      message: `Quote ref: ${refId}\nCompany: ${contact.company || '—'}\n\nRequirements:\n${estSummaryText(nextState)}\n\nMessage:\n${form.note.trim() || '—'}`,
-    });
 
     setSubmitting(false);
     setSt(nextState);

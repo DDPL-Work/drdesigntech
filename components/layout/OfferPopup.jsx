@@ -65,6 +65,7 @@ export default function OfferPopup() {
     if (submitting) return;
 
     const formData = new FormData(e.currentTarget);
+    const websiteHp = String(formData.get('website_hp') || '').trim();
     const email = String(formData.get('email') || '').trim();
 
     setError('');
@@ -72,6 +73,7 @@ export default function OfferPopup() {
     const result = await submitFormApi({
       formType: 'newsletter',
       email,
+      website_hp: websiteHp,
       source: 'Offer alerts popup',
       page: window.location.href,
     });
@@ -160,6 +162,14 @@ export default function OfferPopup() {
                 </p>
               ) : (
                 <form onSubmit={handleSubmit}>
+                  <input
+                    type="text"
+                    name="website_hp"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="dda-hp"
+                  />
                   <label htmlFor="opop-email">
                     🔔 Get offer alerts &amp; our monthly newsletter
                   </label>

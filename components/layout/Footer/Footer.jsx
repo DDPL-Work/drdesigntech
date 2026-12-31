@@ -17,8 +17,8 @@ const companyLinks = [
   { name: 'FAQs', href: '/know-answers-of-your-questions' },
   { name: 'Free website audit', href: '/get-your-audit' },
   { name: 'Contact', href: '/reach-to-us' },
-  { name: 'Privacy policy', href: '/#' },
-  { name: 'Terms & conditions', href: '/#' }
+  { name: 'Privacy policy', href: '/privacy-policy' },
+  { name: 'Terms & conditions', href: '/terms-and-conditions' }
 ];
 
 export default function Footer() {
@@ -218,6 +218,13 @@ export default function Footer() {
 
         <div className="footer__bottom max-sm:pb-4">
           <span>© 2026 DR. DESIGN PVT. LTD. All rights reserved.</span>
+          <span className="footer__legal">
+            <Link href="/privacy-policy">Privacy Policy</Link>
+            <span aria-hidden="true"> · </span>
+            <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>
+            <span aria-hidden="true"> · </span>
+            <span>CIN U45202UR2020PTC011284</span>
+          </span>
           <span>Crafted with care in Dehradun, India.</span>
         </div>
       </div>

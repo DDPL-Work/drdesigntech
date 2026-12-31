@@ -27,9 +27,11 @@ function CheckoutForm({ order, plan, initialDetails }) {
     phone: '',
     website: '',
     notes: '',
+    website_hp: '',
     ...initialDetails,
   });
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const handleField = (key) => (e) => {
@@ -58,6 +60,7 @@ function CheckoutForm({ order, plan, initialDetails }) {
     if (Object.keys(nextErrors).length > 0) return;
 
     setSubmitting(true);
+    setSubmitError('');
     writeSessionJson('dd-bf-details', form);
     let orderId = readSessionJson('dd-bf-id');
     if (!orderId) {
@@ -77,7 +80,7 @@ Phone: ${form.phone}${form.website ? `\nWebsite: ${form.website}` : ''}${
       form.notes ? `\nNotes: ${form.notes}` : ''
     }`;
 
-    await submitFormApi({
+    const apiRes = await submitFormApi({
       formType: 'package',
       orderId,
       planId: plan.id,
@@ -92,9 +95,16 @@ Phone: ${form.phone}${form.website ? `\nWebsite: ${form.website}` : ''}${
       phone: form.phone.trim(),
       website: form.website.trim(),
       notes: form.notes.trim(),
+      website_hp: form.website_hp,
       source: 'Offers checkout',
       page: window.location.href,
     });
+
+    if (!apiRes.ok && (apiRes.status === 400 || apiRes.status === 403 || apiRes.status === 429)) {
+      setSubmitting(false);
+      setSubmitError(apiRes.error || 'Unable to submit right now. Please try again.');
+      return;
+    }
 
     saveOfferThanks('package', message, {
       name: form.name,
@@ -165,6 +175,21 @@ Phone: ${form.phone}${form.website ? `\nWebsite: ${form.website}` : ''}${
                 />
               </label>
             </div>
+            <input
+              type="text"
+              name="website_hp"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="dda-hp"
+              value={form.website_hp}
+              onChange={handleField('website_hp')}
+            />
+            {submitError && (
+              <p className="co-err" role="alert" style={{ color: '#d9304f', fontWeight: 700, marginBottom: 10 }}>
+                {submitError}
+              </p>
+            )}
             <button
               type="submit"
               disabled={submitting}
