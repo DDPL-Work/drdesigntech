@@ -149,23 +149,16 @@ function GrowthRoiInner({ closeModal, openModal, showToast, cur }) {
     saveMe(contact);
 
     const refId = uid('DD-PLAN');
-    let file = `Dr-Design-Growth-Plan-${refId}.pdf`;
-    try {
-      file = await downloadGrowthPlanPdf(R, r, cur, refId, nicheName, catLabel, contact);
-    } catch (err) {
-      console.error(err);
-      showToast('PDF tool not available — try again');
-    }
 
-    saveRef(refId, 'plan', 'Growth plan');
-
-    await submitFormApi({
+    const apiRes = await submitFormApi({
       formType: 'quote',
       name: contact.name,
       email: contact.email,
       phone: contact.phone,
       service: r.sel.map((s) => s.label).join(', '),
       source: 'Growth plan calculator',
+      website_hp: form.website_url,
+      page: typeof window !== 'undefined' ? window.location.href : '',
       message: [
         `Plan ref: ${refId}`,
         `Business type: ${nicheName} (${catLabel})`,
@@ -175,6 +168,22 @@ function GrowthRoiInner({ closeModal, openModal, showToast, cur }) {
         `Estimate: Extra revenue ${money(r.monthRev, cur)}/mo · profit ${money(r.monthProfit, cur)}/mo · return ${Math.round(r.ros * 10) / 10}×`,
       ].join('\n'),
     });
+
+    if (!apiRes.ok && (apiRes.status === 400 || apiRes.status === 403 || apiRes.status === 429)) {
+      setSubmitting(false);
+      showToast(apiRes.error || 'Submission blocked by security policy.');
+      return;
+    }
+
+    let file = `Dr-Design-Growth-Plan-${refId}.pdf`;
+    try {
+      file = await downloadGrowthPlanPdf(R, r, cur, refId, nicheName, catLabel, contact);
+    } catch (err) {
+      console.error(err);
+      showToast('PDF tool not available — try again');
+    }
+
+    saveRef(refId, 'plan', 'Growth plan');
 
     setSubmitting(false);
     setDonePlan({ ref: refId, file, email: contact.email, contact });

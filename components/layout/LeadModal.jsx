@@ -169,6 +169,7 @@ export default function LeadModal({ delay = 9000 }) {
     if (submitting) return;
 
     const formData = new FormData(e.currentTarget);
+    const websiteHp = String(formData.get("website_hp") || "").trim();
     const name = String(formData.get("name") || "").trim();
     const phone = String(formData.get("phone") || "").trim();
     const email = String(formData.get("email") || "").trim();
@@ -183,9 +184,16 @@ export default function LeadModal({ delay = 9000 }) {
       email,
       service: selectedService,
       message,
+      website_hp: websiteHp,
       source: "Free quote pop-up",
       page: window.location.href,
     });
+
+    if (!result.ok && (result.status === 400 || result.status === 403 || result.status === 429)) {
+      setSubmitting(false);
+      setFormError(result.error || "Unable to submit right now. Please try again.");
+      return;
+    }
 
     try {
       sessionStorage.setItem(
@@ -208,6 +216,7 @@ export default function LeadModal({ delay = 9000 }) {
     if (submitting) return;
 
     const formData = new FormData(e.currentTarget);
+    const websiteHp = String(formData.get("website_hp") || "").trim();
     const email = String(formData.get("email") || "").trim();
 
     setFormError("");
@@ -215,6 +224,7 @@ export default function LeadModal({ delay = 9000 }) {
     const result = await submitFormApi({
       formType: "newsletter",
       email,
+      website_hp: websiteHp,
       source: "Free quote modal — Newsletter tab",
       page: window.location.href,
     });
@@ -415,6 +425,14 @@ export default function LeadModal({ delay = 9000 }) {
             </div>
           ) : activeTab === "quote" ? (
             <form className="flex flex-col gap-3" onSubmit={handleQuoteSubmit}>
+              <input
+                type="text"
+                name="website_hp"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="dda-hp"
+              />
               <h3 id="lp-title" className="font-['Plus_Jakarta_Sans',sans-serif] m-0 mt-1.5 text-[26px] max-[760px]:text-[22px] font-extrabold tracking-[-0.02em] text-[#0e1b2e]">
                 Get your <span className="text-[#0b4db5]">free quote</span>
               </h3>
@@ -507,6 +525,14 @@ export default function LeadModal({ delay = 9000 }) {
             </form>
           ) : (
             <form className="flex flex-col gap-3" onSubmit={handleNewsletterSubmit}>
+              <input
+                type="text"
+                name="website_hp"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="dda-hp"
+              />
               <h3 id="lp-title" className="font-['Plus_Jakarta_Sans',sans-serif] m-0 mt-1.5 text-[26px] max-[760px]:text-[22px] font-extrabold tracking-[-0.02em] text-[#0e1b2e]">
                 Grow with <span className="text-[#0b4db5]">smart tips</span>
               </h3>

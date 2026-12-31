@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useState, useEffect } from 'react';
 import { openLeadModal } from "@/utils/events";
 import { openWhatsApp, DEFAULT_WHATSAPP_PHONE, isMobileDevice } from "@/utils/whatsapp";
+import { initBotGuard } from "@/utils/api";
 import ScrollProgress from "./ScrollProgress";
 import BackToTop from "./BackToTop";
 
@@ -18,6 +19,7 @@ export default function FloatingActions() {
   const [isNavOpen, setIsNavOpen] = useState(false);
 
   useEffect(() => {
+    initBotGuard();
     setIsMobile(isMobileDevice());
     const handleResize = () => setIsMobile(isMobileDevice());
     const handleNavToggle = (e) => setIsNavOpen(Boolean(e.detail?.open));

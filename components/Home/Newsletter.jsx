@@ -19,6 +19,7 @@ const Newsletter = () => {
     if (submitting) return;
 
     const formData = new FormData(e.currentTarget);
+    const websiteHp = String(formData.get('website_hp') || '').trim();
     const email = String(formData.get('email') || '').trim();
 
     setError('');
@@ -26,6 +27,7 @@ const Newsletter = () => {
     const result = await submitFormApi({
       formType: 'newsletter',
       email,
+      website_hp: websiteHp,
       source: 'Newsletter section',
       page: window.location.href,
     });
@@ -138,6 +140,14 @@ const Newsletter = () => {
                 onSubmit={handleSubmit}
                 className="flex flex-col sm:flex-row gap-2 p-2 rounded-[22px] sm:rounded-full bg-[#eef6f9] shadow-[inset_4px_4px_9px_rgba(20,84,120,0.12),inset_-4px_-4px_9px_#ffffff]"
               >
+                <input
+                  type="text"
+                  name="website_hp"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="dda-hp"
+                />
                 <label htmlFor="nl-email" className="sr-only">
                   Email address
                 </label>

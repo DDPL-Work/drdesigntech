@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { sendFormEmails } from '@/lib/resend';
+import { verifyEnquirySubmission } from '@/lib/botGuard';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_BODY_BYTES = 32 * 1024; // 32 KB limit against payload-flood DoS
 
 const clean = (value, maxLength = 2000) =>
   String(value ?? '')
@@ -142,9 +144,26 @@ export async function POST(request) {
       : Math.random().toString(36).slice(2, 10);
   const startedAt = Date.now();
 
+  const contentType = (request.headers.get('content-type') || '').toLowerCase();
+  if (!contentType.includes('application/json')) {
+    console.warn('[BotGuard /api/enquiry] Rejected non-JSON Content-Type', {
+      requestId,
+      contentType: contentType || '(missing)',
+    });
+    return NextResponse.json({ ok: false, error: 'Unsupported media type.' }, { status: 415 });
+  }
+
   let body;
   try {
-    body = await request.json();
+    const rawText = await request.text();
+    if (rawText.length > MAX_BODY_BYTES) {
+      console.warn('[BotGuard /api/enquiry] Payload exceeded size limit', {
+        requestId,
+        bytes: rawText.length,
+      });
+      return NextResponse.json({ ok: false, error: 'Request payload is too large.' }, { status: 413 });
+    }
+    body = JSON.parse(rawText);
   } catch (parseErr) {
     console.warn('[API /api/enquiry] Invalid JSON payload', {
       requestId,
@@ -164,14 +183,31 @@ export async function POST(request) {
   });
 
   try {
-    // Silently accept bot submissions that fill the hidden honeypot field.
-    if (clean(body?.website_hp, 200)) {
-      console.warn('[API /api/enquiry] Honeypot triggered — skipping email send', {
+    const guard = await verifyEnquirySubmission(request, body);
+    if (guard.honeypot) {
+      console.warn('[BotGuard /api/enquiry] Honeypot triggered — skipping email send', {
         requestId,
         formType: requestedType,
         durationMs: Date.now() - startedAt,
       });
       return NextResponse.json({ ok: true });
+    }
+    if (!guard.ok) {
+      console.warn('[BotGuard /api/enquiry] Blocked automated/invalid submission', {
+        requestId,
+        formType: requestedType,
+        status: guard.status,
+        reason: guard.reason,
+        durationMs: Date.now() - startedAt,
+      });
+      const headers = {};
+      if (guard.retryAfterSec) {
+        headers['Retry-After'] = String(guard.retryAfterSec);
+      }
+      return NextResponse.json(
+        { ok: false, error: guard.userMessage || 'Security verification failed.' },
+        { status: guard.status || 403, headers }
+      );
     }
 
     const { formType, payload, error } = validateAndNormalize(body);
