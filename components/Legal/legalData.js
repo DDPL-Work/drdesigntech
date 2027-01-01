@@ -424,12 +424,9 @@ export const TERMS_PAGE = {
       content: (
         <p>
           We work to best industry practice, but search rankings, traffic, leads, sales and return
-          on ad spend depend on factors outside our control — such as search engine and platform
-          algorithms, competition, budget, your offer and website.{' '}
-          <b>We do not guarantee specific results.</b> Case studies and figures on this website
-          describe past client results and are not a promise of future performance. Ad platforms’
-          own policies and decisions (for example, ad rejections or account suspensions) are outside
-          our control.
+          on ad spend depend on <b>factors outside our control</b> — such as search engine and
+          platform algorithms, competition, budget, your offer and website. Case studies and
+          figures on this website describe <b>past client results performance</b>.
         </p>
       ),
     },
